@@ -38,7 +38,7 @@ function JoinContent() {
     fetch("/api/join/servers")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (Array.isArray(d?.servers) && d.servers.length) setServers(d.servers)
+        if (Array.isArray(d?.servers) && d.servers.length) setServers(d.servers.filter((item: JoinServerConfig) => item.joinMode !== "none"))
       })
       .catch(() => {})
   }, [])

@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 
 import { supabase } from "@/lib/supabase"
-import { SITE_CONFIG } from "@/lib/site-config"
+import { SITE_CONFIG, type JoinServerConfig } from "@/lib/site-config"
 import LiveCarousel from "@/components/LiveCarousel"
 
 type Post = {
@@ -34,9 +34,18 @@ type Live = {
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([])
   const [lives, setLives] = useState<Live[]>([])
+  const [servers, setServers] = useState<JoinServerConfig[]>([...SITE_CONFIG.servers])
 
   useEffect(() => {
     const load = async () => {
+      try {
+        const serverResponse = await fetch("/api/join/servers", { cache: "no-store" })
+        if (serverResponse.ok) {
+          const serverData = await serverResponse.json()
+          if (Array.isArray(serverData?.servers)) setServers(serverData.servers.filter((server: JoinServerConfig) => server.joinMode !== "none"))
+        }
+      } catch { /* keep static fallback */ }
+
       const { data: postData } = await supabase
         .from("posts")
         .select(
@@ -316,7 +325,7 @@ export default function Home() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {SITE_CONFIG.servers.map((server) => (
+            {servers.map((server) => (
               <Link
                 key={server.id}
                 href={`/join?server=${server.id}`}
