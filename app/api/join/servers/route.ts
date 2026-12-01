@@ -31,6 +31,7 @@ function normalize(value: unknown): JoinServerConfig[] {
       joinMode: String(x.id || "").trim() === "proxy" ? "none" : x.joinMode === "special" ? "special" : x.joinMode === "none" ? "none" : "lobby",
       showStatus: x.showStatus !== false,
       monitorEnabled: x.monitorEnabled !== false,
+      statusOverride: ["online", "degraded", "maintenance", "offline"].includes(x.statusOverride) ? x.statusOverride : "auto",
     }))
     .filter((x) => x.id)
 

@@ -12,7 +12,7 @@ const STALE_AFTER_MS = 90_000
 const PROXY: JoinServerConfig = {
   id: "proxy", name: "PROXY", label: "BungeeCord / Proxy", description: "",
   edition: "Java / Bedrock", javaAddress: "", javaPort: "25565", bedrockAddress: "", bedrockPort: "19132",
-  bedrockFriendJoin: false, bedrockFriendName: "MCS", joinMode: "none", showStatus: true, monitorEnabled: true,
+  bedrockFriendJoin: false, bedrockFriendName: "MCS", joinMode: "none", showStatus: true, monitorEnabled: true, statusOverride: "auto",
 }
 
 function normalizeServers(value: unknown): JoinServerConfig[] {
@@ -51,8 +51,10 @@ export async function GET() {
     const entry = monitoring ? byId.get(server.id) : undefined
     const checkedAt = entry?.checkedAt ?? ""
     const fresh = !!checkedAt && now - new Date(checkedAt).getTime() <= STALE_AFTER_MS
-    const status: ServerState | "unknown" = !monitoring || !entry ? "unknown" : !fresh ? "offline" : entry.status
-    return { id: server.id, name: server.name, label: server.label, status, checkedAt }
+    const override = server.statusOverride && server.statusOverride !== "auto" ? server.statusOverride : null
+    // 手動指定は監視ツールの状態より優先。AUTOに戻すと従来の死活監視へ復帰します。
+    const status: ServerState | "unknown" = override ?? (!monitoring || !entry ? "unknown" : !fresh ? "offline" : entry.status)
+    return { id: server.id, name: server.name, label: server.label, status, statusMode: override ? "manual" : "auto", checkedAt }
   })
   return NextResponse.json({ servers, updatedAt: snapshot.updatedAt, staleAfterSeconds: STALE_AFTER_MS / 1000 }, { headers: { "Cache-Control": "no-store, max-age=0" } })
 }

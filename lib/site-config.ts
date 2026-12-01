@@ -13,6 +13,7 @@ export type JoinServerConfig = {
   joinMode: "lobby" | "special" | "none"
   showStatus?: boolean
   monitorEnabled?: boolean
+  statusOverride?: "auto" | "online" | "degraded" | "maintenance" | "offline"
 }
 
 export const DEFAULT_JOIN_SERVERS: JoinServerConfig[] = [

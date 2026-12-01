@@ -8,7 +8,7 @@
 - `joinMode=special` は従来どおり個別接続情報を表示します。
 - `joinMode=none` は参加方法ページには表示しません。
 - `showStatus` でStatusページへの表示を制御します。
-- `monitorEnabled` で死活監視の受信を制御します。監視OFFのサーバーはAPIが状態を受け付けず、StatusページではUNKNOWNになります。
+- `monitorEnabled` で死活監視の受信を制御します。監視OFFの場合、`AUTO`ではUNKNOWNになります。手動ステータスが指定されている場合は手動状態を優先表示します。
 - 管理画面のサーバー一覧には最新のStatusも表示します。
 - ホームページと `/minecraft` のサーバー一覧も管理画面の登録内容を取得し、`joinMode=none` のProxy等は掲載しません。
 
@@ -30,3 +30,11 @@
 - `showStatus=false` は公開Status一覧から隠すだけで、参加方法ページの表示には影響しません。
 - ProxyとLobbyは必須エントリーとして管理され、削除できません。
 
+## Statusの手動変更
+
+「参加方法 / サーバー管理」の各サーバーカードにあるStatus選択欄から、次の状態を手動指定できます。編集フォーム内からも指定できます。カードの選択は即時保存されます。
+
+- `AUTO`: 従来どおり監視ツールの受信状態を使用します。90秒以上更新がなければOFFLINE、未受信または監視OFFならUNKNOWNです。
+- `ONLINE` / `DEGRADED` / `MAINTENANCE` / `OFFLINE`: 管理画面で指定した状態を公開Statusに優先表示します。監視ツールの定期送信では上書きされません。
+
+`AUTO`に戻すと、監視ツールの状態とハートビート判定に復帰します。手動状態は`join_servers`設定に保存されるため、追加SQLやWindows側の`config.json`変更は不要です。
