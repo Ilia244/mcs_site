@@ -154,7 +154,12 @@ function JoinContent() {
         </div>
 
         {STREAM_CONFIG.live && STREAM_CONFIG.participationEnabled && (
-          <div className="live-card live-card-active mb-8">
+        <>
+        <Link href="/status" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4 transition hover:bg-cyan-400/10">
+          <span><b className="block">サーバー稼働状況</b><span className="text-sm text-gray-400">参加前に各サーバーの状態を確認できます。</span></span>
+          <span className="text-cyan-300 text-sm">Statusを見る →</span>
+        </Link>
+        <div className="live-card live-card-active mb-8">
             <div>
               <p className="text-xs text-red-400 font-bold tracking-widest">
                 🔴 PARTICIPATION OPEN
@@ -170,6 +175,7 @@ function JoinContent() {
               配信を見る
             </a>
           </div>
+        </>
         )}
 
         <section className="portal-panel">

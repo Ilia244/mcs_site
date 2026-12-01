@@ -247,6 +247,14 @@ export default function Home() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
+            <Link href="/status" className="portal-card block-hover md:col-span-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs tracking-widest text-cyan-300">LIVE SERVICE STATUS</div>
+                <h3 className="mt-1 text-xl font-bold">サーバー稼働状況</h3>
+                <p className="mt-1 text-sm text-gray-400">全サーバーの現在の稼働状態を確認できます。</p>
+              </div>
+              <span className="text-cyan-300 text-sm">Statusを見る →</span>
+            </Link>
             {posts.length > 0 ? (
               posts.slice(0, 3).map((post) => (
                 <Link

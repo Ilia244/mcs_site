@@ -58,6 +58,7 @@ export default function Header() {
     ["/", "ホーム"],
     ["/minecraft", "MCS"],
     ["/join", "🎮 参加する"],
+    ["/status", "稼働状況"],
     ["/news", "最新情報"],
     ["/youtube", "YouTube"],
     ["/app/terratech-calculator", "TerraTech"],
