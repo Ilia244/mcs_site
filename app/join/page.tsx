@@ -3,44 +3,35 @@
 import Link from "next/link"
 import { Suspense, useEffect, useState } from "react"
 
-import { SITE_CONFIG, STREAM_CONFIG, DEFAULT_JOIN_SERVERS, type JoinServerConfig } from "@/lib/site-config"
-
-function CopyButton({ value, label = "コピー" }: { value: string; label?: string }) {
-  const [copied, setCopied] = useState(false)
-
-  const copy = async () => {
-    if (!value) return
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1400)
-    } catch {
-      // Clipboard APIが使えない環境でも何も壊さない
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      disabled={!value}
-      className="shrink-0 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 hover:bg-cyan-400/10 disabled:opacity-40"
-    >
-      {copied ? "✓ コピーしました" : label}
-    </button>
-  )
-}
+import { STREAM_CONFIG, DEFAULT_JOIN_SERVERS, type JoinServerConfig } from "@/lib/site-config"
+import ServerDirectory, { type DirectoryStatus } from "@/components/ServerDirectory"
 
 function JoinContent() {
   const [servers, setServers] = useState<JoinServerConfig[]>(DEFAULT_JOIN_SERVERS)
+  const [statuses, setStatuses] = useState<DirectoryStatus[]>([])
 
   useEffect(() => {
-    fetch("/api/join/servers")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (Array.isArray(d?.servers) && d.servers.length) setServers(d.servers.filter((item: JoinServerConfig) => item.joinMode !== "none"))
-      })
-      .catch(() => {})
+    let active = true
+    const load = async () => {
+      try {
+        const [joinResponse, statusResponse] = await Promise.all([
+          fetch("/api/join/servers", { cache: "no-store" }),
+          fetch("/api/status", { cache: "no-store" }),
+        ])
+        if (!active) return
+        if (joinResponse.ok) {
+          const data = await joinResponse.json()
+          if (Array.isArray(data?.servers) && data.servers.length) setServers(data.servers.filter((item: JoinServerConfig) => item.joinMode !== "none"))
+        }
+        if (statusResponse.ok) {
+          const data = await statusResponse.json()
+          if (Array.isArray(data?.servers)) setStatuses(data.servers)
+        }
+      } catch { /* 公開情報が取得できない場合も参加案内は表示する */ }
+    }
+    void load()
+    const timer = window.setInterval(() => void load(), 30_000)
+    return () => { active = false; window.clearInterval(timer) }
   }, [])
 
   const lobby =
@@ -48,95 +39,7 @@ function JoinContent() {
     servers.find((item) => item.name.toLowerCase() === "lobby") ??
     null
 
-  const lobbyServers = servers.filter(
-    (item) => item.joinMode === "lobby" && item.id !== lobby?.id,
-  )
-
-  const specialServers = servers.filter(
-    (item) => item.joinMode === "special" && item.id !== lobby?.id,
-  )
-
-  const renderConnection = (item: JoinServerConfig) => (
-    <div className="grid md:grid-cols-2 gap-4 mt-5">
-      <div className="notice-box">
-        <div className="flex items-center justify-between gap-3">
-          <b>⚙️ Java版で参加</b>
-          <CopyButton
-            value={[item.javaAddress, item.javaPort].filter(Boolean).join(":")}
-            label="接続情報をコピー"
-          />
-        </div>
-        <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 space-y-2">
-          <div className="flex items-center justify-between gap-3 min-w-0">
-            <div className="min-w-0">
-              <span className="text-xs text-gray-500 block">サーバーアドレス</span>
-              <code className="break-all">{item.javaAddress || "未設定"}</code>
-            </div>
-            <CopyButton value={item.javaAddress} label="アドレスをコピー" />
-          </div>
-          {item.javaPort && (
-            <div className="flex items-center justify-between gap-3 min-w-0">
-              <div>
-                <span className="text-xs text-gray-500 block">ポート</span>
-                <code>{item.javaPort}</code>
-              </div>
-              <CopyButton value={item.javaPort} label="ポートをコピー" />
-            </div>
-          )}
-        </div>
-        <div className="mt-3 flex justify-end">
-          <Link
-            href="/help#java"
-            className="text-xs text-cyan-300/80 hover:text-cyan-200 hover:underline"
-          >
-            ヘルプ？ →
-          </Link>
-        </div>
-      </div>
-
-      <div className="notice-box">
-        <div className="flex items-center justify-between gap-3">
-          <b>🟩 Bedrock版で参加</b>
-          <CopyButton
-            value={[item.bedrockAddress, item.bedrockPort].filter(Boolean).join(":")}
-            label="接続情報をコピー"
-          />
-        </div>
-        <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 space-y-2">
-          <div className="flex items-center justify-between gap-3 min-w-0">
-            <div className="min-w-0">
-              <span className="text-xs text-gray-500 block">サーバーアドレス</span>
-              <code className="break-all">{item.bedrockAddress || "未設定"}</code>
-            </div>
-            <CopyButton value={item.bedrockAddress} label="アドレスをコピー" />
-          </div>
-          {item.bedrockPort && (
-            <div className="flex items-center justify-between gap-3 min-w-0">
-              <div>
-                <span className="text-xs text-gray-500 block">ポート</span>
-                <code>{item.bedrockPort}</code>
-              </div>
-              <CopyButton value={item.bedrockPort} label="ポートをコピー" />
-            </div>
-          )}
-        </div>
-        {item.bedrockFriendJoin && (
-          <p className="text-cyan-300 text-sm mt-3">
-            👥 フレンド参加：Minecraftの「フレンド」一覧から{" "}
-            <b>{item.bedrockFriendName || "MCS"}</b> を選んで参加できます。
-          </p>
-        )}
-        <div className="mt-3 flex justify-end">
-          <Link
-            href="/help#bedrock"
-            className="text-xs text-cyan-300/80 hover:text-cyan-200 hover:underline"
-          >
-            ヘルプ？ →
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
+  const availableServers = servers.filter((item) => item.id !== lobby?.id)
 
   return (
     <div className="portal-bg min-h-screen text-white">
@@ -188,42 +91,23 @@ function JoinContent() {
 
           {lobby ? (
             <>
-              <div className="grid md:grid-cols-2 gap-4 mt-6">
-                <div className="info-box">
-                  <span>入口</span>
-                  <strong>MCSロビー</strong>
-                  <p className="text-gray-500 text-sm mt-1">
-                    {lobby.description || "通常サーバーへ移動するための共通ロビーです。"}
-                  </p>
-                </div>
-                <div className="info-box h-64 min-h-64 max-h-64 flex flex-col overflow-hidden">
-                  <div className="flex items-center justify-between gap-3 shrink-0">
-                    <span>ロビーから参加できるサーバー</span>
-                    <span className="text-xs text-gray-500">{lobbyServers.length} サーバー</span>
-                  </div>
-                  {lobbyServers.length > 0 ? (
-                    <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1 space-y-2">
-                      {lobbyServers.map((item) => (
-                        <div
-                          key={item.id}
-                          className="rounded-lg border border-white/10 bg-black/10 px-3 py-2 shrink-0"
-                        >
-                          <div className="font-bold">{item.label || item.name}</div>
-                          <p className="text-xs text-gray-500 mt-0.5">
-                            {item.description || "ロビーから参加できる通常サーバーです。"}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-500 text-sm mt-2">
-                      現在、ロビーから参加できるサーバーは登録されていません。
-                    </p>
-                  )}
-                </div>
+              <div className="info-box mt-6">
+                <span>入口</span>
+                <strong>MCSロビー</strong>
+                <p className="text-gray-500 text-sm mt-1">
+                  {lobby.description || "通常サーバーへ移動するための共通ロビーです。"}
+                </p>
               </div>
-              {renderConnection(lobby)}
-
+              <div className="mt-6">
+                <ServerDirectory servers={[lobby]} statuses={statuses} showConnection />
+              </div>
+              <div className="mt-8">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <h3 className="text-lg font-bold">参加できるサーバー</h3>
+                  <span className="text-xs text-gray-500">{availableServers.length} servers</span>
+                </div>
+                <ServerDirectory servers={availableServers} statuses={statuses} showConnection />
+              </div>
             </>
           ) : (
             <div className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-amber-200">
@@ -232,39 +116,6 @@ function JoinContent() {
             </div>
           )}
         </section>
-
-        {specialServers.length > 0 && (
-          <section className="portal-panel mt-5">
-            <p className="section-kicker">SPECIAL</p>
-            <h2 className="text-2xl font-bold mt-1">特設サーバー</h2>
-            <p className="text-gray-400 mt-3">
-              特設サーバーなど、ロビーを経由しないサーバーだけこちらに表示されます。
-            </p>
-
-            <div className="space-y-6 mt-6">
-              {specialServers.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-2xl border border-fuchsia-400/15 bg-fuchsia-400/5 p-5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-fuchsia-300 font-bold tracking-widest">
-                        SPECIAL SERVER
-                      </p>
-                      <h3 className="text-xl font-bold mt-1">{item.label}</h3>
-                      <p className="text-sm text-gray-400 mt-1">{item.description}</p>
-                    </div>
-                    <span className="text-xs rounded-full border border-fuchsia-400/20 px-3 py-1 text-fuchsia-200">
-                      ロビーを経由せず直接参加
-                    </span>
-                  </div>
-                  {renderConnection(item)}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         <section className="portal-panel mt-5">
           <p className="section-kicker">STEP 02</p>

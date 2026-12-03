@@ -14,6 +14,10 @@ export type JoinServerConfig = {
   showStatus?: boolean
   monitorEnabled?: boolean
   statusOverride?: "auto" | "online" | "degraded" | "maintenance" | "offline"
+  seriesId?: string
+  seriesName?: string
+  sortOrder?: number
+  thumbnailUrl?: string
 }
 
 export const DEFAULT_JOIN_SERVERS: JoinServerConfig[] = [

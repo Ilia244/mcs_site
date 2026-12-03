@@ -54,7 +54,17 @@ export async function GET() {
     const override = server.statusOverride && server.statusOverride !== "auto" ? server.statusOverride : null
     // 手動指定は監視ツールの状態より優先。AUTOに戻すと従来の死活監視へ復帰します。
     const status: ServerState | "unknown" = override ?? (!monitoring || !entry ? "unknown" : !fresh ? "offline" : entry.status)
-    return { id: server.id, name: server.name, label: server.label, status, statusMode: override ? "manual" : "auto", checkedAt }
+    const countIsFresh = fresh && entry?.status === "online"
+    return {
+      id: server.id, name: server.name, label: server.label, description: server.description,
+      seriesId: server.seriesId || "", seriesName: server.seriesName || "",
+      joinMode: server.joinMode || "none",
+      sortOrder: Number.isFinite(Number(server.sortOrder)) ? Number(server.sortOrder) : 100,
+      thumbnailUrl: server.thumbnailUrl || "",
+      status, statusMode: override ? "manual" : "auto", checkedAt,
+      players: countIsFresh && Number.isInteger(entry?.players) ? entry?.players : null,
+      maxPlayers: countIsFresh && Number.isInteger(entry?.maxPlayers) ? entry?.maxPlayers : null,
+    }
   })
   return NextResponse.json({ servers, updatedAt: snapshot.updatedAt, staleAfterSeconds: STALE_AFTER_MS / 1000 }, { headers: { "Cache-Control": "no-store, max-age=0" } })
 }

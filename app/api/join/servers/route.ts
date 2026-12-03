@@ -32,6 +32,10 @@ function normalize(value: unknown): JoinServerConfig[] {
       showStatus: x.showStatus !== false,
       monitorEnabled: x.monitorEnabled !== false,
       statusOverride: ["online", "degraded", "maintenance", "offline"].includes(x.statusOverride) ? x.statusOverride : "auto",
+      seriesId: String(x.seriesId || "").trim().slice(0, 60),
+      seriesName: String(x.seriesName || "").trim().slice(0, 80),
+      sortOrder: Number.isFinite(Number(x.sortOrder)) ? Math.max(0, Math.min(9999, Number(x.sortOrder))) : 100,
+      thumbnailUrl: /^https?:\/\//i.test(String(x.thumbnailUrl || "").trim()) ? String(x.thumbnailUrl).trim().slice(0, 500) : "",
     }))
     .filter((x) => x.id)
 

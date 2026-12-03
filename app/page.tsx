@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { SITE_CONFIG, type JoinServerConfig } from "@/lib/site-config"
 import LiveCarousel from "@/components/LiveCarousel"
+import ServerDirectory, { type DirectoryStatus } from "@/components/ServerDirectory"
 
 type Post = {
   id: string
@@ -35,6 +36,7 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[]>([])
   const [lives, setLives] = useState<Live[]>([])
   const [servers, setServers] = useState<JoinServerConfig[]>([...SITE_CONFIG.servers])
+  const [serverStatuses, setServerStatuses] = useState<DirectoryStatus[]>([])
 
   useEffect(() => {
     const load = async () => {
@@ -45,6 +47,14 @@ export default function Home() {
           if (Array.isArray(serverData?.servers)) setServers(serverData.servers.filter((server: JoinServerConfig) => server.joinMode !== "none"))
         }
       } catch { /* keep static fallback */ }
+
+      try {
+        const statusResponse = await fetch("/api/status", { cache: "no-store" })
+        if (statusResponse.ok) {
+          const statusData = await statusResponse.json()
+          if (Array.isArray(statusData?.servers)) setServerStatuses(statusData.servers)
+        }
+      } catch { /* Statusが取得できない場合もページ表示を継続 */ }
 
       const { data: postData } = await supabase
         .from("posts")
@@ -324,32 +334,10 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {servers.map((server) => (
-              <Link
-                key={server.id}
-                href={`/join?server=${server.id}`}
-                className="portal-card block-hover"
-              >
-                <div className="server-icon">⛏</div>
-
-                <div className="mt-4 text-xs tracking-widest text-cyan-300">
-                  {server.name}
-                </div>
-
-                <h3 className="mt-1 text-xl font-bold">
-                  {server.label}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-gray-400">
-                  {server.description}
-                </p>
-
-                <span className="mt-4 inline-block rounded border border-white/10 px-2 py-1 text-xs text-gray-300">
-                  {server.edition}
-                </span>
-              </Link>
-            ))}
+          <ServerDirectory servers={servers} statuses={serverStatuses} showConnection />
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/join" className="portal-btn portal-btn-primary">参加方法を見る</Link>
+            <Link href="/status" className="portal-btn portal-btn-secondary">全サーバーのStatus</Link>
           </div>
         </section>
 
