@@ -169,7 +169,7 @@ export default function HelpPage() {
           <p className="section-kicker">BEDROCK EDITION</p>
           <h2 className="text-2xl font-bold mt-1">Bedrock版の参加方法</h2>
           <p className="text-gray-300 mt-4 leading-7">
-            Bedrock版では、サーバー一覧から「サーバーを追加」して参加できます。実際のMinecraft画面を使って案内します。
+            Bedrock版では、サーバーリストから「サーバーを追加」して参加できます。実際のMinecraft画面を使って案内します。
           </p>
 
           <div className="mt-8 rounded-2xl border border-cyan-400/15 bg-cyan-400/5 p-4 md:p-5">
@@ -297,7 +297,7 @@ export default function HelpPage() {
             </Step>
             <Step n="4" title="Java / Bedrockの接続情報を入力">Javaアドレス・ポート、Bedrockアドレス・ポートをそれぞれ入力します。JavaとBedrockで異なる接続先を使う場合も、それぞれ個別に設定できます。</Step>
             <Step n="5" title="Bedrockフレンド参加を設定">フレンド参加に対応するサーバーでは「Bedrockのフレンド参加を案内する」を有効にし、フレンド一覧に表示される名前を入力します。</Step>
-            <Step n="6" title="保存・並べ替え">保存後、サーバー一覧の「↑」「↓」で表示順を変更できます。不要なサーバーは削除できます。</Step>
+            <Step n="6" title="保存・並べ替え">保存後、サーバーリストの「↑」「↓」で表示順を変更できます。不要なサーバーは削除できます。</Step>
           </div>
           <Note>サーバーを追加すると、参加方法ページのサーバー選択欄と接続情報カードに反映されます。実際に接続できるかは、入力したアドレス・ポートとMinecraftサーバー側の公開設定にも左右されます。</Note>
           </section>

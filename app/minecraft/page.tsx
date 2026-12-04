@@ -44,7 +44,7 @@ export default function MinecraftPage() {
         </div>
         <section className="portal-panel">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div><h2 className="text-2xl font-bold">MCS Servers</h2><p className="text-sm text-gray-400 mt-1">シリーズごとのサーバー一覧。カードを選択すると詳細と参加方法を確認できます。</p></div>
+            <div><h2 className="text-2xl font-bold">MCS Servers</h2><p className="text-sm text-gray-400 mt-1">シリーズごとのサーバーリスト。カードを選択すると詳細と参加方法を確認できます。</p></div>
             <Link href="/join" className="portal-btn portal-btn-primary">参加方法を見る</Link>
           </div>
           <ServerDirectory servers={servers} statuses={statuses} showConnection />

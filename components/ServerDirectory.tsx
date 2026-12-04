@@ -140,7 +140,7 @@ export default function ServerDirectory({ servers, statuses = [], showConnection
     {compactList ? (
       <button type="button" onClick={() => setListOpen(true)} className="w-full rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4 text-left transition hover:border-cyan-300/40 hover:bg-cyan-400/10 focus:outline-none focus:ring-2 focus:ring-cyan-400/50">
         <span className="flex items-center justify-between gap-3">
-          <span><b className="block text-base">サーバー一覧を見る</b><span className="mt-1 block text-xs text-gray-400">{sortedServers.length} servers · 稼働状況・参加情報を確認</span></span>
+          <span><b className="block text-base">サーバーリストを見る</b><span className="mt-1 block text-xs text-gray-400">{sortedServers.length} servers · 稼働状況・参加情報を確認</span></span>
           <span className="shrink-0 text-cyan-300 text-sm">一覧を開く →</span>
         </span>
       </button>
@@ -149,7 +149,7 @@ export default function ServerDirectory({ servers, statuses = [], showConnection
     {listOpen && compactList && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 sm:p-5 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setListOpen(false) }}>
       <section role="dialog" aria-modal="true" aria-labelledby="server-list-title" className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/15 bg-slate-950 shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 bg-slate-950/95 p-4 sm:p-5 backdrop-blur">
-          <div><p className="text-xs tracking-widest text-cyan-300">MCS SERVER DIRECTORY</p><h2 id="server-list-title" className="text-xl font-bold mt-1">サーバー一覧</h2><p className="text-xs text-gray-500 mt-1">{sortedServers.length} servers · サーバーを選択すると詳細を確認できます</p></div>
+          <div><p className="text-xs tracking-widest text-cyan-300">MCS SERVER DIRECTORY</p><h2 id="server-list-title" className="text-xl font-bold mt-1">サーバーリスト</h2><p className="text-xs text-gray-500 mt-1">{sortedServers.length} servers · サーバーを選択すると詳細を確認できます</p></div>
           <button type="button" onClick={() => setListOpen(false)} className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10" aria-label="閉じる">✕</button>
         </div>
         <div className="p-4 sm:p-5">{groupedCards()}</div>

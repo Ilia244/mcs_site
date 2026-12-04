@@ -9,8 +9,8 @@
 - `joinMode=none` は参加方法ページには表示しません。
 - `showStatus` でStatusページへの表示を制御します。
 - `monitorEnabled` で死活監視の受信を制御します。監視OFFの場合、`AUTO`ではUNKNOWNになります。手動ステータスが指定されている場合は手動状態を優先表示します。
-- 管理画面のサーバー一覧には最新のStatusも表示します。
-- ホームページと `/minecraft` のサーバー一覧も管理画面の登録内容を取得し、`joinMode=none` のProxy等は掲載しません。
+- 管理画面のサーバーリストには最新のStatusも表示します。
+- ホームページと `/minecraft` のサーバーリストも管理画面の登録内容を取得し、`joinMode=none` のProxy等は掲載しません。
 
 ## データベース
 

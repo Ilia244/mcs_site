@@ -40,6 +40,18 @@ function JoinContent() {
     null
 
   const visibleServers = servers.filter((item) => item.showStatus !== false)
+  // ロビーは参加方法の本文に接続情報を常時表示し、それ以外をモーダルにまとめる。
+  const detailServers = visibleServers.filter((item) => item.id.toLowerCase() !== "lobby")
+  const lobbyStatus = statuses.find((item) => item.id === lobby?.id)
+  const lobbyStatusLabel = lobbyStatus?.status === "online" ? "ONLINE"
+    : lobbyStatus?.status === "degraded" ? "DEGRADED"
+    : lobbyStatus?.status === "maintenance" ? "MAINTENANCE"
+    : lobbyStatus?.status === "offline" ? "OFFLINE" : "UNKNOWN"
+  const lobbyStatusClass = lobbyStatus?.status === "online" ? "text-emerald-300 border-emerald-400/30 bg-emerald-400/10"
+    : lobbyStatus?.status === "degraded" ? "text-amber-300 border-amber-400/30 bg-amber-400/10"
+    : lobbyStatus?.status === "maintenance" ? "text-sky-300 border-sky-400/30 bg-sky-400/10"
+    : lobbyStatus?.status === "offline" ? "text-rose-300 border-rose-400/30 bg-rose-400/10"
+    : "text-gray-300 border-white/15 bg-white/5"
 
   return (
     <div className="portal-bg min-h-screen text-white">
@@ -91,21 +103,47 @@ function JoinContent() {
 
           {lobby ? (
             <>
-              <div className="info-box mt-6">
-                <span>入口</span>
-                <strong>MCSロビー</strong>
-                <p className="text-gray-500 text-sm mt-1">
-                  {lobby.description || "通常サーバーへ移動するための共通ロビーです。"}
-                </p>
+              <div className="mt-6 rounded-2xl border border-cyan-400/25 bg-cyan-400/5 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold tracking-widest text-cyan-300">MAIN ENTRY / LOBBY</p>
+                    <h3 className="text-xl font-bold mt-1">{lobby.label || "MCSロビー"}</h3>
+                  </div>
+                  <span className={`rounded-full border px-3 py-1 text-xs font-bold ${lobbyStatusClass}`}>{lobbyStatusLabel}</span>
+                </div>
+                <p className="text-sm text-gray-400 mt-3">{lobby.description || "通常サーバーへ移動するための共通ロビーです。"}</p>
+                {lobbyStatus && lobbyStatus.status !== "offline" && lobbyStatus.status !== "unknown" && lobbyStatus.players != null && lobbyStatus.maxPlayers != null && (
+                  <p className="text-xs text-cyan-200 mt-3 tabular-nums">プレイヤー {lobbyStatus.players} / {lobbyStatus.maxPlayers}</p>
+                )}
+                <div className="grid sm:grid-cols-2 gap-3 mt-5">
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                    <b className="text-sm">Java Edition</b>
+                    <p className="text-xs text-gray-500 mt-2">アドレス</p>
+                    <p className="break-all text-sm">{lobby.javaAddress || "未設定"}</p>
+                    <p className="text-xs text-gray-500 mt-2">ポート</p>
+                    <p className="text-sm">{lobby.javaPort || "25565"}</p>
+                    <button type="button" disabled={!lobby.javaAddress} onClick={() => void navigator.clipboard?.writeText([lobby.javaAddress, lobby.javaPort || "25565"].filter(Boolean).join(":"))} className="mt-3 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 disabled:opacity-40">Java接続情報をコピー</button>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+                    <b className="text-sm">Bedrock Edition</b>
+                    <p className="text-xs text-gray-500 mt-2">アドレス</p>
+                    <p className="break-all text-sm">{lobby.bedrockAddress || "未設定"}</p>
+                    <p className="text-xs text-gray-500 mt-2">ポート</p>
+                    <p className="text-sm">{lobby.bedrockPort || "19132"}</p>
+                    {lobby.bedrockFriendJoin && <p className="text-xs text-cyan-200 mt-2">フレンド参加名: {lobby.bedrockFriendName || "MCS"}</p>}
+                    <button type="button" disabled={!lobby.bedrockAddress} onClick={() => void navigator.clipboard?.writeText([lobby.bedrockAddress, lobby.bedrockPort || "19132"].filter(Boolean).join(":"))} className="mt-3 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 disabled:opacity-40">Bedrock接続情報をコピー</button>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 mt-3">まずこのロビーへ参加し、ロビー内のサーバー選択から各ワールドへ移動してください。</p>
               </div>
               <div className="mt-6">
-                <h3 className="text-lg font-bold mb-3">サーバー一覧</h3>
+                <h3 className="text-lg font-bold mb-3">その他のサーバー</h3>
                 <ServerDirectory
-                  servers={visibleServers}
+                  servers={detailServers}
                   statuses={statuses}
                   showConnection
                   compactList
-                  emptyText="現在表示できるサーバーはありません。"
+                  emptyText="ロビー以外のサーバーは現在登録されていません。"
                 />
               </div>
             </>
