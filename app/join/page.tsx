@@ -155,22 +155,28 @@ function JoinContent() {
                     <p className="break-all text-sm">{lobby.bedrockAddress || "未設定"}</p>
                     <p className="text-xs text-gray-500 mt-2">ポート</p>
                     <p className="text-sm">{lobby.bedrockPort || "19132"}</p>
-                    {lobby.bedrockFriendJoin !== false && (
-                      <div className="mt-4 rounded-xl border-2 border-cyan-300/50 bg-gradient-to-br from-cyan-400/15 to-blue-500/10 p-4 shadow-[0_0_24px_rgba(34,211,238,0.10)]">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-cyan-300/20 px-2 py-1 text-[10px] font-extrabold tracking-wider text-cyan-200">BEDROCK FRIEND JOIN</span>
-                          <span className="text-xs text-cyan-100">おすすめの参加方法</span>
-                        </div>
-                        <p className="mt-2 text-sm font-semibold text-white">統合版はフレンド申請から参加できます</p>
-                        <p className="mt-1 text-xs leading-relaxed text-gray-300">Minecraftのフレンド追加画面で下のゲーマータグにフレンド申請を送り、承認後にフレンド一覧から参加してください。サーバーアドレスを入力する必要はありません。</p>
-                        <p className="mt-3 text-[11px] font-bold text-cyan-200">参加用ゲーマータグ</p>
-                        <p className="mt-1 break-all text-lg font-extrabold tracking-wide text-white">{lobby.bedrockFriendName || "MCS"}</p>
-                        <CopyButton value={lobby.bedrockFriendName || "MCS"} label="ゲーマータグをコピー" />
-                      </div>
-                    )}
                     <CopyButton value={[lobby.bedrockAddress, lobby.bedrockPort || "19132"].filter(Boolean).join(":")} label="Bedrock接続情報をコピー" />
                   </div>
                 </div>
+                {lobby.bedrockFriendJoin !== false && (
+                  <div className="mt-4 rounded-xl border-2 border-cyan-300/50 bg-gradient-to-br from-cyan-400/15 to-blue-500/10 p-4 shadow-[0_0_24px_rgba(34,211,238,0.10)]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-cyan-300/20 px-2 py-1 text-[10px] font-extrabold tracking-wider text-cyan-200">BEDROCK FRIEND JOIN</span>
+                      <span className="text-xs text-cyan-100">統合版向け・おすすめの参加方法</span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">ゲーマータグにフレンド申請してロビーへ参加</p>
+                        <p className="mt-1 text-xs leading-relaxed text-gray-300">Minecraftのフレンド追加画面で下のゲーマータグにフレンド申請を送り、承認されたらフレンド一覧から参加できます。サーバーアドレスを入力する必要はありません。</p>
+                        <p className="mt-3 text-[11px] font-bold text-cyan-200">参加用ゲーマータグ</p>
+                        <p className="mt-1 break-all text-lg font-extrabold tracking-wide text-white">{lobby.bedrockFriendName || "MCS"}</p>
+                      </div>
+                      <div className="sm:min-w-[190px]">
+                        <CopyButton value={lobby.bedrockFriendName || "MCS"} label="ゲーマータグをコピー" />
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <p className="text-xs text-gray-500 mt-3">まずこのロビーへ参加し、ロビー内のサーバー選択から各ワールドへ移動してください。</p>
               </div>
               <div className="mt-6">
