@@ -44,7 +44,7 @@ export default function Home() {
         const serverResponse = await fetch("/api/join/servers", { cache: "no-store" })
         if (serverResponse.ok) {
           const serverData = await serverResponse.json()
-          if (Array.isArray(serverData?.servers)) setServers(serverData.servers.filter((server: JoinServerConfig) => server.joinMode !== "none"))
+          if (Array.isArray(serverData?.servers)) setServers(serverData.servers.filter((server: JoinServerConfig) => server.joinMode !== "none" && server.showStatus !== false).sort((a: JoinServerConfig, b: JoinServerConfig) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100)))
         }
       } catch { /* keep static fallback */ }
 

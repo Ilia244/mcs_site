@@ -20,7 +20,7 @@ export default function MinecraftPage() {
         if (!active) return
         if (joinResponse.ok) {
           const data = await joinResponse.json()
-          if (Array.isArray(data?.servers)) setServers(data.servers.filter((server: JoinServerConfig) => server.joinMode !== "none"))
+          if (Array.isArray(data?.servers)) setServers(data.servers.filter((server: JoinServerConfig) => server.joinMode !== "none" && server.showStatus !== false).sort((a: JoinServerConfig, b: JoinServerConfig) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100)))
         }
         if (statusResponse.ok) {
           const data = await statusResponse.json()

@@ -39,7 +39,7 @@ function JoinContent() {
     servers.find((item) => item.name.toLowerCase() === "lobby") ??
     null
 
-  const availableServers = servers.filter((item) => item.id !== lobby?.id)
+  const visibleServers = servers.filter((item) => item.showStatus !== false)
 
   return (
     <div className="portal-bg min-h-screen text-white">
@@ -99,20 +99,21 @@ function JoinContent() {
                 </p>
               </div>
               <div className="mt-6">
-                <ServerDirectory servers={[lobby]} statuses={statuses} showConnection />
-              </div>
-              <div className="mt-8">
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <h3 className="text-lg font-bold">参加できるサーバー</h3>
-                  <span className="text-xs text-gray-500">{availableServers.length} servers</span>
-                </div>
-                <ServerDirectory servers={availableServers} statuses={statuses} showConnection />
+                <h3 className="text-lg font-bold mb-3">サーバー一覧</h3>
+                <ServerDirectory
+                  servers={visibleServers}
+                  statuses={statuses}
+                  showConnection
+                  compactList
+                  emptyText="現在表示できるサーバーはありません。"
+                />
               </div>
             </>
           ) : (
             <div className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-amber-200">
               MCSロビーの接続情報がまだ設定されていません。管理者は「管理画面 → 参加方法」から
               内部ID <code>lobby</code> のサーバーを登録してください。
+              <div className="mt-4"><ServerDirectory servers={visibleServers} statuses={statuses} showConnection compactList emptyText="現在表示できるサーバーはありません。" /></div>
             </div>
           )}
         </section>
