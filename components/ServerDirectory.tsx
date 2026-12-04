@@ -47,7 +47,7 @@ function CopyConnection({ value }: { value: string }) {
       window.setTimeout(() => setCopied(false), 1400)
     } catch { /* Clipboard APIが利用できない環境では何もしない */ }
   }
-  return <button type="button" onClick={() => void copy()} disabled={!value} className="mt-3 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 disabled:opacity-40">{copied ? "✓ コピーしました" : "接続情報をコピー"}</button>
+  return <button type="button" onClick={() => void copy()} disabled={!value} aria-live="polite" className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-all duration-200 active:scale-95 disabled:opacity-40 ${copied ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)]" : "border-cyan-400/20 bg-cyan-400/5 text-cyan-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"}`}><span className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${copied ? "bg-emerald-300 text-slate-950" : "border border-current"}`}>{copied ? "✓" : "⧉"}</span>{copied ? "コピーしました！" : "接続情報をコピー"}</button>
 }
 
 function ConnectionDetails({ server }: { server: DirectoryServer }) {
