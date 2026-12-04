@@ -6,6 +6,31 @@ import { Suspense, useEffect, useState } from "react"
 import { STREAM_CONFIG, DEFAULT_JOIN_SERVERS, type JoinServerConfig } from "@/lib/site-config"
 import ServerDirectory, { type DirectoryStatus } from "@/components/ServerDirectory"
 
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const copy = async () => {
+    if (!value) return
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+      setFailed(false)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      setFailed(true)
+      window.setTimeout(() => setFailed(false), 2200)
+    }
+  }
+  return (
+    <button type="button" disabled={!value} onClick={() => void copy()} aria-live="polite"
+      className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-all duration-200 active:scale-95 disabled:opacity-40 ${copied ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.18)]" : failed ? "border-rose-400/40 bg-rose-400/10 text-rose-200" : "border-cyan-400/20 bg-cyan-400/5 text-cyan-200 hover:border-cyan-300/50 hover:bg-cyan-400/15"}`}>
+      <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${copied ? "bg-emerald-300 text-slate-950" : "border border-current"}`}>{copied ? "✓" : "⧉"}</span>
+      {copied ? "コピーしました！" : failed ? "コピーできませんでした" : label}
+    </button>
+  )
+}
+
 function JoinContent() {
   const [servers, setServers] = useState<JoinServerConfig[]>(DEFAULT_JOIN_SERVERS)
   const [statuses, setStatuses] = useState<DirectoryStatus[]>([])
@@ -122,7 +147,7 @@ function JoinContent() {
                     <p className="break-all text-sm">{lobby.javaAddress || "未設定"}</p>
                     <p className="text-xs text-gray-500 mt-2">ポート</p>
                     <p className="text-sm">{lobby.javaPort || "25565"}</p>
-                    <button type="button" disabled={!lobby.javaAddress} onClick={() => void navigator.clipboard?.writeText([lobby.javaAddress, lobby.javaPort || "25565"].filter(Boolean).join(":"))} className="mt-3 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 disabled:opacity-40">Java接続情報をコピー</button>
+                    <CopyButton value={[lobby.javaAddress, lobby.javaPort || "25565"].filter(Boolean).join(":")} label="Java接続情報をコピー" />
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/20 p-3">
                     <b className="text-sm">Bedrock Edition</b>
@@ -130,8 +155,20 @@ function JoinContent() {
                     <p className="break-all text-sm">{lobby.bedrockAddress || "未設定"}</p>
                     <p className="text-xs text-gray-500 mt-2">ポート</p>
                     <p className="text-sm">{lobby.bedrockPort || "19132"}</p>
-                    {lobby.bedrockFriendJoin && <p className="text-xs text-cyan-200 mt-2">フレンド参加名: {lobby.bedrockFriendName || "MCS"}</p>}
-                    <button type="button" disabled={!lobby.bedrockAddress} onClick={() => void navigator.clipboard?.writeText([lobby.bedrockAddress, lobby.bedrockPort || "19132"].filter(Boolean).join(":"))} className="mt-3 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-1.5 text-xs text-cyan-200 disabled:opacity-40">Bedrock接続情報をコピー</button>
+                    {lobby.bedrockFriendJoin && (
+                      <div className="mt-4 rounded-xl border-2 border-cyan-300/50 bg-gradient-to-br from-cyan-400/15 to-blue-500/10 p-4 shadow-[0_0_24px_rgba(34,211,238,0.10)]">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full bg-cyan-300/20 px-2 py-1 text-[10px] font-extrabold tracking-wider text-cyan-200">BEDROCK FRIEND JOIN</span>
+                          <span className="text-xs text-cyan-100">おすすめの参加方法</span>
+                        </div>
+                        <p className="mt-2 text-sm font-semibold text-white">統合版はフレンド申請から参加できます</p>
+                        <p className="mt-1 text-xs leading-relaxed text-gray-300">Minecraftのフレンド追加画面で下のゲーマータグにフレンド申請を送り、承認後にフレンド一覧から参加してください。サーバーアドレスを入力する必要はありません。</p>
+                        <p className="mt-3 text-[11px] font-bold text-cyan-200">参加用ゲーマータグ</p>
+                        <p className="mt-1 break-all text-lg font-extrabold tracking-wide text-white">{lobby.bedrockFriendName || "MCS"}</p>
+                        <CopyButton value={lobby.bedrockFriendName || "MCS"} label="ゲーマータグをコピー" />
+                      </div>
+                    )}
+                    <CopyButton value={[lobby.bedrockAddress, lobby.bedrockPort || "19132"].filter(Boolean).join(":")} label="Bedrock接続情報をコピー" />
                   </div>
                 </div>
                 <p className="text-xs text-gray-500 mt-3">まずこのロビーへ参加し、ロビー内のサーバー選択から各ワールドへ移動してください。</p>
